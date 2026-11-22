@@ -28,7 +28,8 @@ app.use(express.json());
 
 app.use(cors(corsOptions));
 app.use(helmet());
-app.use('/api', authLimit, auth_ruta);
+app.use('/api/auth', authLimit);
+app.use('/api', auth_ruta);
 app.use('/api', authMiddleware, usuario_ruta);
 app.use('/api', authMiddleware, analisis_ruta);
 app.use('/api', authMiddleware, paciente_ruta);

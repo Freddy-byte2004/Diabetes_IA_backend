@@ -7,7 +7,7 @@ class PacienteController {
 		const { id_institucion } = req.params;
 		   
 		database.query(
-			'SELECT * FROM paciente WHERE id_institucion=$1 ORDER BY id_paciente DESC',
+			'SELECT *, EXTRACT(YEAR FROM AGE(CURRENT_DATE, fecha_de_nacimiento))::int AS edad FROM paciente WHERE id_institucion=$1 ORDER BY id_paciente DESC',
 			[id_institucion],
 			(error, result) => {
 				if (error) {
@@ -26,7 +26,7 @@ class PacienteController {
 		}
 
 		database.query(
-			'SELECT * FROM paciente WHERE id_paciente = $1 AND id_institucion = $2',
+			'SELECT *, EXTRACT(YEAR FROM AGE(CURRENT_DATE, fecha_de_nacimiento))::int AS edad FROM paciente WHERE id_paciente = $1 AND id_institucion = $2',
 			[id, id_institucion],
 			(error, result) => {
 				if (error) {

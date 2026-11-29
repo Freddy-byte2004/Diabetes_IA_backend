@@ -2,7 +2,7 @@ const database = require('../database/conexion');
 const analisisService = require('../Services/analisisService');
 
 class AnalisisController {
-    constructor() {}
+    constructor() { }
 
     async crearAnalisis(req, res) {
         let Probabilidad_diabetes;
@@ -15,8 +15,7 @@ class AnalisisController {
             grosor_de_piel,
             indice_de_masa_corporal,
             funcion_de_herencia,
-            edad,
-            fecha_de_analisis
+            edad
         } = req.body;
 
         const features = [
@@ -55,7 +54,7 @@ class AnalisisController {
                 funcion_de_herencia,
                 edad,
                 Probabilidad_diabetes,
-                fecha_de_analisis
+                new Date()
             ],
             (error, result) => {
                 if (error) {
@@ -68,10 +67,44 @@ class AnalisisController {
 
     obtenerAnalisis(req, res) {
         const id_paciente = req.params.id_paciente || req.params.id;
+        const {
+            fecha_inicio,
+            hora_inicio,
+            fecha_hora_inicio,
+            fecha_fin,
+            hora_fin,
+            fecha_hora_fin
+        } = req.query;
+
+        const condiciones = ['id_paciente = $1'];
+        const valores = [id_paciente];
+
+        const completarHora = (hora, segundos) => (hora.length === 5 ? `${hora}:${segundos}` : hora);
+
+        const inicio = fecha_hora_inicio || (fecha_inicio ? `${fecha_inicio}T${hora_inicio ? completarHora(hora_inicio, '00') : '00:00:00'}` : null);
+        const fin = fecha_hora_fin || (fecha_fin ? `${fecha_fin}T${hora_fin ? completarHora(hora_fin, '59') : '23:59:59'}` : null);
+
+        if (inicio) {
+            valores.push(inicio);
+            condiciones.push(`fecha_de_analisis >= $${valores.length}`);
+        } else if (hora_inicio) {
+            valores.push(completarHora(hora_inicio, '00'));
+            condiciones.push(`fecha_de_analisis::time >= $${valores.length}::time`);
+        }
+
+        if (fin) {
+            valores.push(fin);
+            condiciones.push(`fecha_de_analisis <= $${valores.length}`);
+        } else if (hora_fin) {
+            valores.push(completarHora(hora_fin, '59'));
+            condiciones.push(`fecha_de_analisis::time <= $${valores.length}::time`);
+        }
+
+        const query = `SELECT * FROM analisis WHERE ${condiciones.join(' AND ')} ORDER BY fecha_de_analisis DESC, id_analisis DESC`;
 
         database.query(
-            'SELECT * FROM analisis WHERE id_paciente = $1',
-            [id_paciente],
+            query,
+            valores,
             (error, result) => {
                 if (error) {
                     return res.status(500).json({ message: 'No se pudieron obtener los analisis del paciente' });

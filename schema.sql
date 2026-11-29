@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS public.analisis (
   indice_de_masa_corporal real NOT NULL,
   edad integer NOT NULL,
   probabilidad_diabetes real,
-  fecha_de_analisis date NOT NULL,
+  fecha_de_analisis timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
   funcion_de_herencia double precision,
   CONSTRAINT analisis_pkey PRIMARY KEY (id_analisis),
   CONSTRAINT analisis_id_paciente_fkey FOREIGN KEY (id_paciente) 
